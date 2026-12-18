@@ -15,7 +15,7 @@
       // https://github.com/rafgraph/spa-github-pages
       // This script takes the current url and converts the path and query string into just a query string,
       // then redirects the browser to the new url with only the path and query string as a query parameter.
-      var pathSegmentsToKeep = 1;
+      var pathSegmentsToKeep = window.location.pathname.indexOf('/International-Knee-and-Orthopaedic-Centre') === 0 ? 1 : 0;
 
       var l = window.location;
       l.replace(
