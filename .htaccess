@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve existing files and directories directly (assets, submit-contact.php, etc.)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Route all React SPA paths (e.g. /lp/robotic-knee, /lp/thank-you) to index.html
+  RewriteRule ^ index.html [L]
+</IfModule>
