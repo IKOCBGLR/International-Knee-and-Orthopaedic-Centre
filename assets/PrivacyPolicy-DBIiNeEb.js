@@ -1,4 +1,4 @@
-import{n as e,t}from"./index-DziLHqic.js";var n=t();function r(){return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(`style`,{children:`
+import{n as e,t}from"./index-BnwWFpgj.js";var n=t();function r(){return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(`style`,{children:`
         .policy-container {
           max-width: 800px;
           margin: 0 auto;
