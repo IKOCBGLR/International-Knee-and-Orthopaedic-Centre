@@ -2,10 +2,53 @@
   RewriteEngine On
   RewriteBase /
 
+  # Ad landing pages have their own static HTML (per-route title, meta, robots,
+  # canonical). Internal rewrite, not a redirect, so the ad URL never changes.
+  RewriteCond %{DOCUMENT_ROOT}/lp/$1.html -f
+  RewriteRule ^lp/(robotic-knee|robotic-knee-replacement|thank-you)/?$ lp/$1.html [L]
+
   # Serve existing files and directories directly (assets, submit-contact.php, etc.)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
 
   # Route all React SPA paths (e.g. /lp/robotic-knee, /lp/thank-you) to index.html
   RewriteRule ^ index.html [L]
+</IfModule>
+
+# Compress text assets (HTML, CSS, JS, JSON, SVG)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser caching: hashed build files never change, so cache them for a year.
+# index.html must always be revalidated so new deploys go live immediately.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+</IfModule>
+
+# Security headers.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # HSTS: browsers will only use HTTPS for ikoc.in for one year.
+  # (No includeSubDomains, so appointment.ikoc.in and other subdomains are unaffected.)
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Content-Security-Policy in REPORT-ONLY mode. Nothing is blocked; violations only
+  # show in the browser console. The Tag Manager container (run by the ads team) can
+  # load extra Google Ads / analytics hosts, so review the console on /lp/robotic-knee
+  # with the real container live, add any missing hosts, then rename this header to
+  # "Content-Security-Policy" to start enforcing it.
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; frame-src https://www.youtube.com https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://www.googleadservices.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 </IfModule>
